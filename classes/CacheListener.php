@@ -32,7 +32,7 @@ class CacheListener
         if (!empty($tagList)) {
             CacheInvalidator::instance()->invalidateTags($tagList);
         }
-        (new Logger())->debug('Clear all content cache');
+        CacheInvalidator::logClearAll('Clear all content cache');
         CacheInvalidator::instance()->invalidateRegex(Varnish::REGEX_MATCH_ALL);
     }
 

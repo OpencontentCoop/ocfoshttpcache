@@ -83,7 +83,7 @@ class StaticCache implements \ezpStaticCache
 
     public function generateCache($force = false, $quiet = false, $cli = false, $delay = true)
     {
-        (new Logger())->info('Clear all cache');
+        CacheInvalidator::logClearAll('Clear all cache');
         CacheInvalidator::instance()->invalidateRegex(Varnish::REGEX_MATCH_ALL);
     }
 
