@@ -25,7 +25,11 @@ class CacheInvalidator
         $httpDispatcher = new HttpDispatcher($servers, $baseUri);
         $client = new ProxyClient\Varnish(
             $httpDispatcher,
-            ['default_ban_headers' => ['X-Instance' => ResponseTagger::getCurrentInstanceIdentifier()]]
+            ['default_ban_headers' => [
+                'X-Instance' => ResponseTagger::getCurrentInstanceIdentifier(),
+                // chi ha chiesto il BAN: si legge su Varnish, Varnish non lo usa
+                'X-Ban-Source' => BanSource::current(),
+            ]]
         );
         $this->cacheInvalidator = new FosCacheInvalidator($client);
 
@@ -64,6 +68,22 @@ class CacheInvalidator
         $servers = \ezpEvent::getInstance()->filter('ocfoshttpcache/varnish_server', $servers);
 
         return $servers;
+    }
+
+    /**
+     * Riga di log per uno svuotamento totale: sito, origine e chiamanti.
+     *
+     * @param string $what
+     */
+    public static function logClearAll($what)
+    {
+        (new Logger())->info(sprintf(
+            '%s instance=%s source="%s" callers="%s"',
+            $what,
+            ResponseTagger::getCurrentInstanceIdentifier(),
+            BanSource::current(),
+            BanSource::callers(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS))
+        ));
     }
 
     /**
